@@ -30,6 +30,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 @keyframes bob{50%{transform:translateY(-5px)}}@keyframes glow{50%{box-shadow:0 0 60px #16d5ff}}.top img{animation:glow 3s infinite}
 #app>*{animation:in .5s both}.btn:active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+/* lighter effects so scrolling stays smooth on phones */
+html{scroll-behavior:smooth}body{background-attachment:scroll}
+.card,nav{backdrop-filter:none}.card{background:#0a1435e6;animation:none}nav{background:#050b20f7}
+.top img{animation:none}.tiles b{animation:none}#app>*{animation:in .25s both}
+@media(hover:none){.card:hover{transform:none}}
+.apps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.card .app-icon{width:96px;height:96px;border-radius:22%;object-fit:contain;background:#02061a;box-shadow:0 6px 18px #0009}
+.app p{margin:0;font-size:13px;color:#a9bfe8}.app .btn{width:100%;margin-top:auto}
 </style></head><body>
 <a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
 <script>
@@ -131,8 +140,17 @@ const PAGES = {
   events: ['🏆', 'الفعاليات', () => [el('h2', { textContent: '🗳 التصويتات' }), grid([...D.polls].reverse(), pollCard, 'مفيش تصويت دلوقتي'), el('h2', { textContent: 'الفعاليات' }), grid(pinned(D.events), e => card(img(e.image), el('h2', { textContent: e.title }), el('p', { textContent: e.details }), el('small', { textContent: when(e.start) + (e.end ? ' ← ' + when(e.end) : '') }), link(e.url, 'اشترك')), 'مفيش فعاليات دلوقتي')]],
   store: ['🎮', 'المتجر', () => {
     const out = el('div'), q = el('input', { placeholder: '🔎 دور على لعبة' });
-    q.oninput = () => out.replaceChildren(grid(pinned(D.games).filter(g => `${g.name} ${g.category}`.toLowerCase().includes(q.value.toLowerCase())),
-      g => card(img(g.image), el('h2', { textContent: g.name }), el('small', { textContent: [g.category, g.size].filter(Boolean).join(' • ') }), el('p', { textContent: g.desc }), link(g.url, '⬇ تنزيل')), 'مفيش ألعاب'));
+    const app = g => {
+      const icon = https(g.image) && el('img', { className: 'app-icon', src: g.image, loading: 'lazy', alt: g.name || '' });
+      if (icon) icon.onerror = () => icon.src = '/icon-192.png';
+      const box = card(icon || el('img', { className: 'app-icon', src: '/icon-192.png', alt: '' }), el('b', { textContent: g.name }), el('small', { textContent: [g.category, g.size].filter(Boolean).join(' • ') }), el('p', { textContent: g.desc }), link(g.url, '⬇ تنزيل'));
+      box.classList.add('app');
+      return box;
+    };
+    q.oninput = () => {
+      const list = pinned(D.games).filter(g => `${g.name} ${g.category}`.toLowerCase().includes(q.value.toLowerCase()));
+      out.replaceChildren(list.length ? el('div', { className: 'apps' }, ...list.map(app)) : card('مفيش ألعاب'));
+    };
     q.oninput();
     return [el('h2', { textContent: 'متجر الألعاب' }), q, el('br'), out];
   }],
