@@ -24,6 +24,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .thumb{position:relative;cursor:pointer}.thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:#0a6cffdd;display:grid;place-items:center;font-size:24px;box-shadow:0 0 25px #16d5ff}
 .ghost{background:none;border:1px solid #16d5ff}nav{border-radius:22px 22px 0 0;backdrop-filter:blur(12px)}
 .bar{display:block;width:100%;margin:6px 0;border:1px solid #1d4aa8;border-radius:10px;padding:8px 12px;color:#fff;font:inherit;cursor:pointer;text-align:start}
+
+/* Gamerz Play ads: reserved space, no overlays or layout takeover */
+.gp-ad-wrap{width:100%;display:flex;justify-content:center;align-items:center;margin:18px auto;overflow:hidden;clear:both}
+.gp-ad-label{font:500 10px/1.4 Cairo,sans-serif;color:#7890bd;text-align:center;margin-bottom:4px}
+.gp-ad-frame{display:block;border:0;background:transparent;max-width:100%;overflow:hidden}
+.gp-ad-native{width:100%;min-height:90px}
+.gp-ad-320{width:320px;height:50px}
+.gp-ad-728{width:728px;height:90px}
+.gp-ad-468{width:468px;height:60px}
+.gp-ad-160x300{width:160px;height:300px}
+.gp-ad-160x600{width:160px;height:600px}
+.gp-ad-300{width:300px;height:250px}
+.gp-ad-rail{display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+@media(max-width:760px){.gp-ad-728{width:min(100%,468px);height:60px}.gp-ad-468{width:min(100%,468px)}.gp-ad-160x600{height:300px}.gp-ad-wrap{margin:14px auto}}
+@media(max-width:360px){.gp-ad-320{width:100%;height:50px}.gp-ad-300{width:100%;height:250px}}
 </style></head><body>
 <a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
 <script>
@@ -53,6 +68,48 @@ const video = v => {
 };
 const saved = () => { try { return JSON.parse(localStorage.gpCards || '[]'); } catch { return []; } };
 let D, timers = [];
+
+/* Ad units are loaded in isolated, script-only iframes. Popups/top navigation are not allowed. */
+const GP_ADS = {
+  native: { cls:'gp-ad-native', code:'<script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/f850d9a63f98b81624b6be341b318f2c"><\/script><div id="container-f850d9a63f98b81624b6be341b318f2c"></div>' },
+  banner320: { cls:'gp-ad-320', code:'<script async src="https://bicea.org/22/5b62d8368b90dd4932251f8ad6337402"><\/script>' },
+  banner728: { cls:'gp-ad-728', code:'<script async src="https://bicea.org/22/3056e36b9bdeb9db95b27f30df8df585"><\/script>' },
+  banner468: { cls:'gp-ad-468', code:'<script async src="https://bicea.org/22/166cd58b23025f779c721b842fe3e09c"><\/script>' },
+  skyscraper300: { cls:'gp-ad-160x300', code:'<script async src="https://bicea.org/22/8bf335a6d88e0baab92e5203b3222882"><\/script>' },
+  skyscraper600: { cls:'gp-ad-160x600', code:'<script async src="https://bicea.org/22/9e0e13f218fd117df4bed7bc4874fc09"><\/script>' },
+  rectangle: { cls:'gp-ad-300', code:'<script async src="https://bicea.org/22/31edb1c34ca7516dd3269f506b7fc6de"><\/script>' }
+};
+function adSlot(key) {
+  const unit = GP_ADS[key]; if (!unit) return null;
+  const wrap = el('section', { className:'gp-ad-wrap', 'aria-label':'مساحة إعلانية' });
+  const inner = el('div', { className:'gp-ad-inner' });
+  inner.append(el('div', { className:'gp-ad-label', textContent:'إعلان' }));
+  const frame = el('iframe', { className:'gp-ad-frame '+unit.cls, title:'إعلان', loading:'lazy', referrerPolicy:'strict-origin-when-cross-origin' });
+  frame.setAttribute('sandbox','allow-scripts');
+  frame.srcdoc = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{width:100%;min-height:100px}#container-f850d9a63f98b81624b6be341b318f2c{max-width:100%}</style></head><body>'+unit.code+'</body></html>';
+  inner.append(frame); wrap.append(inner); return wrap;
+}
+function adRail() {
+  const rail = el('div',{className:'gp-ad-wrap gp-ad-rail'});
+  rail.append(adSlot('skyscraper300'),adSlot('skyscraper600'));
+  return rail;
+}
+function pageAds(page) {
+  const map = {
+    home:['native','rectangle'],
+    videos:['banner728','banner320'],
+    posts:['native','banner468'],
+    events:['rectangle','banner320'],
+    store:['banner468','banner320'],
+    box:['native','skyscraper300','skyscraper600']
+  };
+  const keys = map[page] || [];
+  const nodes = keys.map(adSlot).filter(Boolean);
+  if (page === 'home' || page === 'videos' || page === 'posts' || page === 'events' || page === 'store') {
+    nodes.push(adSlot('skyscraper300'));
+  }
+  return nodes;
+}
 
 function countdown(s) {
   const t = el('div', { className: 'time' });
@@ -172,7 +229,7 @@ function render() {
   const set = Object.fromEntries(D.settings.map(s => [s.name, s.value]));
   if (String(set.maintenance) === 'true') return $('app').replaceChildren(card('🛠 الموقع تحت الصيانة، راجعين قريب'));
   const ad = $('ad'); ad.hidden = !(String(set.ad_on) === 'true' && set.ad_text); ad.textContent = set.ad_text || ''; if (https(set.ad_url)) ad.href = set.ad_url;
-  $('app').replaceChildren(...PAGES[page][2]().filter(Boolean)); scrollTo(0, 0);
+  $('app').replaceChildren(...PAGES[page][2]().filter(Boolean), ...pageAds(page).filter(Boolean)); scrollTo(0, 0);
 }
 let installer;
 const install = btn('📲 ثبّت الموقع', async () => {
