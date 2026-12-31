@@ -13,7 +13,7 @@ const fields = list => SECTIONS[list].slice(1).map(f => { const [key, label] = f
 const tg = (method, body) => fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
 const say = (chat, text, rows) => tg('sendMessage', { chat_id: chat, text, ...(rows && { reply_markup: { inline_keyboard: rows.map(r => r.map(([t, d]) => ({ text: t, callback_data: d }))) } }) });
 const save = (list, items) => redis('SET', `gp:${list}`, JSON.stringify(items));
-const menu = chat => say(chat, '🎮 لوحة تحكم Gamerz Play', [...Object.entries(SECTIONS).map(([k, v]) => [[v[0], `s:${k}`]]), [['👥 المشرفين', 'admins']]]);
+const menu = chat => say(chat, '🎮 لوحة تحكم Gamerz Play', [...Object.entries(SECTIONS).map(([k, v]) => [[v[0], `s:${k}`]]), [['👥 المشرفين', 'admins'], ['📊 ملخص', 'stats']]]);
 const title = x => x.title || x.question || x.name || x.video || '';
 
 // Cairo wall time -> UTC
@@ -70,6 +70,12 @@ async function update({ message, callback_query: q }) {
   if (q) await tg('answerCallbackQuery', { callback_query_id: q.id });
   const owner = String(user.id) === String(env.ADMIN_ID).trim();
   const admins = await read('admins');
+  const handle = user.username && '@' + user.username.toLowerCase();
+  // first visit: swap the username for the permanent ID
+  if (handle && admins.includes(handle)) {
+    admins.splice(admins.indexOf(handle), 1, String(user.id));
+    await save('admins', admins);
+  }
   if (!owner && !admins.includes(String(user.id))) return say(chat, `البوت خاص. الـ ID بتاعك: ${user.id}`);
   const state = JSON.parse(await redis('GET', `gp:state:${chat}`) || 'null');
   const text = message?.text?.trim();
@@ -99,13 +105,28 @@ async function update({ message, callback_query: q }) {
     await save(list, items);
     return say(chat, cmd === 'rm' ? '🗑 اتحذف' : x.hidden ? '🙈 اتخفى' : '👁 ظهر');
   }
-  if (cmd === 'admins') return owner ? say(chat, `المشرفين: ${admins.join('، ') || 'مفيش'}\n\nإضافة: /addadmin ID\nحذف: /removeadmin ID`) : say(chat, 'للمالك بس');
-  const m = text?.match(/^\/(add|remove)admin (\d+)$/);
-  if (m && owner) {
-    const next = admins.filter(a => a !== m[2]);
-    if (m[1] === 'add') next.push(m[2]);
-    await save('admins', next);
-    return say(chat, '✅ تم');
+  if (cmd === 'stats') {
+    const lines = await Promise.all(Object.entries(SECTIONS).map(async ([k, v]) => `${v[0]}: ${(await read(k)).length}`));
+    return say(chat, lines.join('\n'), [[['⬅️ القايمة', 'menu']]]);
+  }
+  if (cmd === 'admins') {
+    if (!owner) return say(chat, 'للمالك بس');
+    return say(chat, `👥 المشرفين: ${admins.length || 'مفيش'}`, [...admins.map(a => [[`❌ ${a}`, `unadmin:${a}`]]), [['➕ إضافة مشرف', 'newadmin']], [['⬅️ رجوع', 'menu']]]);
+  }
+  if (cmd === 'newadmin' && owner) {
+    await redis('SET', `gp:state:${chat}`, JSON.stringify({ admin: true }), 'EX', 3600);
+    return say(chat, 'ابعت يوزر المشرف (مثلاً @ahmed_1) أو الـ ID بتاعه', [[['❌ إلغاء', 'cancel']]]);
+  }
+  if (cmd === 'unadmin' && owner) {
+    await save('admins', admins.filter(a => a !== list));
+    return say(chat, '✅ اتشال', [[['⬅️ القايمة', 'menu']]]);
+  }
+  if (state?.admin && owner && text) {
+    const who = text.toLowerCase();
+    if (!/^(@[a-z]\w{3,31}|\d+)$/.test(who)) return say(chat, '⚠️ ابعت @يوزر أو رقم');
+    await redis('DEL', `gp:state:${chat}`);
+    if (!admins.includes(who)) await save('admins', [...admins, who]);
+    return say(chat, '✅ اتضاف. خليه يبعت /start للبوت', [[['⬅️ القايمة', 'menu']]]);
   }
   if (cmd === 'skip' && state && fields(state.list)[state.i].optional) return answer(chat, state, '');
   if (state && text) {
