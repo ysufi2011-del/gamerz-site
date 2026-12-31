@@ -39,6 +39,9 @@ html{scroll-behavior:smooth}body{background-attachment:scroll}
 .app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .card .app-icon{width:96px;height:96px;border-radius:22%;object-fit:contain;background:#02061a;box-shadow:0 6px 18px #0009}
 .app p{margin:0;font-size:13px;color:#a9bfe8}.app .btn{width:100%;margin-top:auto}
+.grid>.ad,.apps>.ad{grid-column:1/-1;margin:0}
+#dock{position:fixed;inset-inline:0;bottom:76px;z-index:4;text-align:center;background:#050b20f7;padding:4px}#dock .ad{margin:0}#dock button{position:absolute;top:-24px;left:6px;background:#050b20;color:#fff;border:1px solid #1d4aa8;border-radius:8px}
+body{padding-bottom:170px}
 </style></head><body>
 <a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
 <script>
@@ -117,10 +120,23 @@ const AD = {
 function ad(kind) {
   const [, width, height] = AD[kind];
   const frame = el('iframe', { width, height, title: 'إعلان', scrolling: 'no', src: '/ad.html?' + kind });
+  frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
   frame.style.cssText = `width:${width}px;height:${height}px`;
   return el('div', { className: 'ad' }, el('small', { textContent: 'إعلان' }), frame);
 }
 const banner = () => ad(innerWidth >= 760 ? 'wide' : innerWidth >= 500 ? 'mid' : 'small');
+
+// one visible ad inside long lists
+function feedAds() {
+  const list = $('app').querySelector('.grid,.apps');
+  if (list && list.children.length > 4) list.children[3].after(ad('box'));
+}
+// small closable banner above the menu
+function dock() {
+  const d = el('div', { id: 'dock' }, ad(innerWidth >= 760 ? 'wide' : 'small'));
+  d.append(el('button', { textContent: '✕', ariaLabel: 'اقفل الإعلان', onclick: () => d.remove() }));
+  document.body.append(d);
+}
 
 const PAGES = {
   home: ['🏠', 'الرئيسية', () => [
@@ -220,14 +236,14 @@ function render() {
   const extra = { home: 'box', videos: 'native', posts: 'box', events: 'native', store: 'box', box: null }[page];
   $('app').replaceChildren(...content); scrollTo(0, 0);
   // an ad problem must never break the page
-  try { $('app').append(...[extra && ad(extra), banner()].filter(Boolean)); if (page === 'home') $('app').children[0].after(banner()); } catch (e) { console.error(e); }
+  try { $('app').append(...[extra && ad(extra), banner()].filter(Boolean)); if (page === 'home') $('app').children[0].after(banner()); feedAds(); } catch (e) { console.error(e); }
 }
 let installer;
 const install = btn('📲 تثبيت التطبيق', async () => {
   if (!installer) return alert('من قائمة المتصفح ⋮ اختار "إضافة إلى الشاشة الرئيسية"');
   installer.prompt(); installer = null;
 });
-install.style.cssText = 'position:fixed;bottom:92px;left:12px;z-index:5';
+install.style.cssText = 'position:fixed;bottom:170px;left:12px;z-index:5';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
 addEventListener('appinstalled', () => install.remove());
 if (!matchMedia('(display-mode: standalone)').matches) document.body.append(install);
@@ -248,5 +264,6 @@ async function load() {
   if (problem) $('app').prepend(card(el('p', { textContent: `⚠️ البيانات لسه موصلتش (${problem})` }), btn('حاول تاني 🔄', load)));
 }
 addEventListener('hashchange', () => D && render());
+dock();
 load();
 </script></body></html>
