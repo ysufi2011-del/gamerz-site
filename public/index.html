@@ -200,7 +200,7 @@ function render() {
   $('nav').replaceChildren(...Object.entries(PAGES).map(([k, [icon, name]]) => el('a', { href: '#' + k, className: k === page ? 'on' : '' }, el('b', { textContent: icon }), name)));
   const set = Object.fromEntries(D.settings.map(s => [s.name, s.value]));
   if (String(set.maintenance) === 'true') return $('app').replaceChildren(card('🛠 الموقع تحت الصيانة، راجعين قريب'));
-  const ad = $('ad'); ad.hidden = !(String(set.ad_on) === 'true' && set.ad_text); ad.textContent = set.ad_text || ''; if (https(set.ad_url)) ad.href = set.ad_url;
+  const bar = $('ad'); bar.hidden = !(String(set.ad_on) === 'true' && set.ad_text); bar.textContent = set.ad_text || ''; if (https(set.ad_url)) bar.href = set.ad_url;
   const content = PAGES[page][2]().filter(Boolean);
   const extra = { home: 'box', videos: 'native', posts: 'box', events: 'native', store: 'box', box: null }[page];
   $('app').replaceChildren(...content, ...[extra && ad(extra), banner()].filter(Boolean)); scrollTo(0, 0);
