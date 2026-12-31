@@ -39,45 +39,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .gp-ad-rail{display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
 @media(max-width:760px){.gp-ad-728{width:min(100%,468px);height:60px}.gp-ad-468{width:min(100%,468px)}.gp-ad-160x600{height:300px}.gp-ad-wrap{margin:14px auto}}
 @media(max-width:360px){.gp-ad-320{width:100%;height:50px}.gp-ad-300{width:100%;height:250px}}
-
-/* Gamerz Play visual upgrade */
-:root{--gp-cyan:#16d5ff;--gp-blue:#0a6cff;--gp-glow:0 0 24px #16d5ff38}
-html{scroll-behavior:smooth}
-#app{animation:gpPageIn .48s cubic-bezier(.2,.75,.25,1) both}
-@keyframes gpPageIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
-.card{position:relative;isolation:isolate;overflow:hidden;border:1px solid #2453a8;border-radius:22px;background:linear-gradient(145deg,#102451d9,#07122fef 68%);box-shadow:0 12px 32px #0008,inset 0 1px #ffffff20;animation:gpCardIn .58s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index,0)*55ms);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s}
-.card::before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#7ceaff,transparent);opacity:.65;pointer-events:none}
-.card::after{content:"";position:absolute;width:150px;height:150px;inset:auto -80px -100px auto;border-radius:50%;background:#087bff30;filter:blur(35px);z-index:-1;pointer-events:none}
-@keyframes gpCardIn{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@media(hover:hover){.card:hover{transform:translateY(-6px);border-color:#42e4ff;box-shadow:0 18px 42px #001b4fbd,0 0 0 1px #16d5ff30,var(--gp-glow)}}
-.card:active{transform:scale(.985)}
-.grid{align-items:stretch;gap:16px}
-.grid>.card{min-width:0}
-.btn{position:relative;overflow:hidden;box-shadow:0 6px 18px #006bff36;transition:transform .2s,filter .2s,box-shadow .2s}
-.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#ffffff35 48%,transparent 72%);transform:translateX(-130%);transition:transform .55s}
-@media(hover:hover){.btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 25px #087bff70}.btn:hover::after{transform:translateX(130%)}}
-.btn:active{transform:scale(.96)}
-nav a{transition:color .2s,transform .2s,text-shadow .2s}
-nav a:active{transform:scale(.9)}
-nav a.on b{filter:drop-shadow(0 0 8px #16d5ff);animation:gpNavPulse 1.8s ease-in-out infinite}
-@keyframes gpNavPulse{50%{transform:translateY(-3px)}}
-.thumb{overflow:hidden;border-radius:15px}
-.thumb img{transition:transform .45s,filter .45s}
-@media(hover:hover){.thumb:hover img{transform:scale(1.055);filter:brightness(.78)}}
-.thumb::after{transition:transform .25s,box-shadow .25s}
-.thumb:active::after{transform:scale(.9)}
-input{transition:border-color .2s,box-shadow .2s}
-input:focus{outline:none;border-color:#16d5ff;box-shadow:0 0 0 3px #16d5ff22,0 0 18px #16d5ff20}
-.gp-store-card{display:flex;flex-direction:column;gap:9px;min-width:0}
-.gp-store-logo{display:block;width:100%;aspect-ratio:1/1;max-height:230px;object-fit:contain;object-position:center;border-radius:17px;padding:14px;background:radial-gradient(circle at 50% 35%,#153a70,#07132f 72%);border:1px solid #2c5796;box-shadow:inset 0 0 24px #16d5ff0c}
-.gp-store-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.gp-store-tag{display:inline-flex;padding:3px 10px;border-radius:999px;background:#102d58;border:1px solid #2862a0;color:#bdeeff;font-size:12px}
-.gp-store-card h2{margin:2px 0}
-.gp-store-card .btn{width:100%;text-align:center}
-@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gp-store-logo{max-height:none;padding:10px}.gp-store-card{padding:10px;border-radius:17px}.gp-store-card h2{font-size:17px}.gp-store-card p{font-size:13px;line-height:1.55}.gp-store-card .btn{padding:9px 8px;font-size:13px}}
-@media(max-width:350px){.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
 </style></head><body>
 <a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
 <script>
@@ -86,23 +47,10 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const https = u => /^https:\/\//.test(u || '') ? u : '';
 const link = (url, text) => https(url) && el('a', { className: 'btn', href: url, target: '_blank', rel: 'noopener', textContent: text });
 const img = url => https(url) && el('img', { className: 'wide', src: url, loading: 'lazy', alt: '' });
-const storeImage = url => https(url) && el('img', { className: 'gp-store-logo', src: url, loading: 'lazy', alt: 'شعار اللعبة' });
-function openGameStore(raw) {
-  const value = String(raw || '').trim();
-  let pkg = '';
-  try {
-    const u = new URL(value);
-    if (u.hostname === 'play.google.com' || u.hostname === 'market.android.com') pkg = u.searchParams.get('id') || '';
-    else if (u.protocol === 'market:') pkg = new URLSearchParams(u.search.replace(/^\?/, '')).get('id') || '';
-  } catch {}
-  if (!pkg && /^[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+){2,}$/.test(value)) pkg = value;
-  if (!pkg) return alert('لازم تضيف رابط Google Play صالح للعبة عشان يفتح تطبيق المتجر مباشرة.');
-  location.href = 'market://details?id=' + encodeURIComponent(pkg);
-}
 const ytId = u => String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)?.[1];
 const when = t => Date.parse(t) ? new Date(t).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 const card = (...k) => el('div', { className: 'card' }, ...k);
-const grid = (items, make, empty) => items.length ? el('div', { className: 'grid' }, ...items.map((item, i) => { const node = make(item); if (node?.style) node.style.setProperty('--card-index', Math.min(i, 12)); return node; })) : card(empty);
+const grid = (items, make, empty) => items.length ? el('div', { className: 'grid' }, ...items.map(make)) : card(empty);
 const pinned = a => [...a].sort((x, y) => (String(y.pinned) === 'true') - (String(x.pinned) === 'true'));
 async function share(title, url, file) {
   try {
@@ -138,46 +86,7 @@ function adSlot(key) {
   inner.append(el('div', { className:'gp-ad-label', textContent:'إعلان' }));
   const frame = el('iframe', { className:'gp-ad-frame '+unit.cls, title:'إعلان', loading:'lazy', referrerPolicy:'strict-origin-when-cross-origin' });
   frame.setAttribute('sandbox','allow-scripts');
-  frame.srcdoc = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{width:100%;min-height:100px}#container-f850d9a63f98b81624b6be341b318f2c{max-width:100%}
-/* Gamerz Play visual upgrade */
-:root{--gp-cyan:#16d5ff;--gp-blue:#0a6cff;--gp-glow:0 0 24px #16d5ff38}
-html{scroll-behavior:smooth}
-#app{animation:gpPageIn .48s cubic-bezier(.2,.75,.25,1) both}
-@keyframes gpPageIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
-.card{position:relative;isolation:isolate;overflow:hidden;border:1px solid #2453a8;border-radius:22px;background:linear-gradient(145deg,#102451d9,#07122fef 68%);box-shadow:0 12px 32px #0008,inset 0 1px #ffffff20;animation:gpCardIn .58s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index,0)*55ms);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s}
-.card::before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#7ceaff,transparent);opacity:.65;pointer-events:none}
-.card::after{content:"";position:absolute;width:150px;height:150px;inset:auto -80px -100px auto;border-radius:50%;background:#087bff30;filter:blur(35px);z-index:-1;pointer-events:none}
-@keyframes gpCardIn{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@media(hover:hover){.card:hover{transform:translateY(-6px);border-color:#42e4ff;box-shadow:0 18px 42px #001b4fbd,0 0 0 1px #16d5ff30,var(--gp-glow)}}
-.card:active{transform:scale(.985)}
-.grid{align-items:stretch;gap:16px}
-.grid>.card{min-width:0}
-.btn{position:relative;overflow:hidden;box-shadow:0 6px 18px #006bff36;transition:transform .2s,filter .2s,box-shadow .2s}
-.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#ffffff35 48%,transparent 72%);transform:translateX(-130%);transition:transform .55s}
-@media(hover:hover){.btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 25px #087bff70}.btn:hover::after{transform:translateX(130%)}}
-.btn:active{transform:scale(.96)}
-nav a{transition:color .2s,transform .2s,text-shadow .2s}
-nav a:active{transform:scale(.9)}
-nav a.on b{filter:drop-shadow(0 0 8px #16d5ff);animation:gpNavPulse 1.8s ease-in-out infinite}
-@keyframes gpNavPulse{50%{transform:translateY(-3px)}}
-.thumb{overflow:hidden;border-radius:15px}
-.thumb img{transition:transform .45s,filter .45s}
-@media(hover:hover){.thumb:hover img{transform:scale(1.055);filter:brightness(.78)}}
-.thumb::after{transition:transform .25s,box-shadow .25s}
-.thumb:active::after{transform:scale(.9)}
-input{transition:border-color .2s,box-shadow .2s}
-input:focus{outline:none;border-color:#16d5ff;box-shadow:0 0 0 3px #16d5ff22,0 0 18px #16d5ff20}
-.gp-store-card{display:flex;flex-direction:column;gap:9px;min-width:0}
-.gp-store-logo{display:block;width:100%;aspect-ratio:1/1;max-height:230px;object-fit:contain;object-position:center;border-radius:17px;padding:14px;background:radial-gradient(circle at 50% 35%,#153a70,#07132f 72%);border:1px solid #2c5796;box-shadow:inset 0 0 24px #16d5ff0c}
-.gp-store-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.gp-store-tag{display:inline-flex;padding:3px 10px;border-radius:999px;background:#102d58;border:1px solid #2862a0;color:#bdeeff;font-size:12px}
-.gp-store-card h2{margin:2px 0}
-.gp-store-card .btn{width:100%;text-align:center}
-@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gp-store-logo{max-height:none;padding:10px}.gp-store-card{padding:10px;border-radius:17px}.gp-store-card h2{font-size:17px}.gp-store-card p{font-size:13px;line-height:1.55}.gp-store-card .btn{padding:9px 8px;font-size:13px}}
-@media(max-width:350px){.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
-</style></head><body>'+unit.code+'</body></html>';
+  frame.srcdoc = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{width:100%;min-height:100px}#container-f850d9a63f98b81624b6be341b318f2c{max-width:100%}</style></head><body>'+unit.code+'</body></html>';
   inner.append(frame); wrap.append(inner); return wrap;
 }
 function adRail() {
@@ -215,18 +124,20 @@ function countdown(s) {
 function pollCard(p) {
   const options = String(p.options || '').split('|').map(s => s.trim()).filter(Boolean), list = el('div');
   const ended = Date.parse(p.end) < Date.now();
+  let votes = p.votes && typeof p.votes === 'object' ? p.votes : {};
   let voted = false; try { voted = !!localStorage['gpVote' + p.key]; } catch {}
   const draw = () => {
-    const total = Object.values(p.votes).reduce((a, b) => a + b, 0);
+    const total = Object.values(votes).reduce((a, b) => a + (Number(b) || 0), 0);
     list.replaceChildren(...options.map((o, i) => {
-      const pc = total ? Math.round((p.votes[i] || 0) * 100 / total) : 0, show = voted || ended;
+      const pc = total ? Math.round((Number(votes[i]) || 0) * 100 / total) : 0, show = voted || ended;
       const b = el('button', { className: 'bar', textContent: show ? `${o} — ${pc}%` : o, disabled: show });
       b.style.background = `linear-gradient(to left,#0a6cff ${show ? pc : 0}%,#02061a 0)`;
       b.onclick = async () => {
         const res = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poll: p.key, option: i }) });
         const r = await res.json();
         if (!res.ok) return alert(r.error);
-        p.votes = r.votes; voted = true;
+        votes = r.votes && typeof r.votes === 'object' ? r.votes : {};
+        voted = true;
         try { localStorage['gpVote' + p.key] = 1; } catch {}
         draw();
       };
@@ -256,7 +167,7 @@ const PAGES = {
   store: ['🎮', 'المتجر', () => {
     const out = el('div'), q = el('input', { placeholder: '🔎 دور على لعبة' });
     q.oninput = () => out.replaceChildren(grid(pinned(D.games).filter(g => `${g.name} ${g.category}`.toLowerCase().includes(q.value.toLowerCase())),
-      g => { const c = card(storeImage(g.image), el('h2', { textContent: g.name }), el('div', { className:'gp-store-meta' }, ...[g.category, g.size].filter(Boolean).map(v => el('span', { className:'gp-store-tag', textContent:v }))), el('p', { textContent: g.desc }), btn('افتح في Google Play ▶', () => openGameStore(g.url))); c.classList.add('gp-store-card'); return c; }, 'مفيش ألعاب'));
+      g => card(img(g.image), el('h2', { textContent: g.name }), el('small', { textContent: [g.category, g.size].filter(Boolean).join(' • ') }), el('p', { textContent: g.desc }), link(g.url, '⬇ تنزيل')), 'مفيش ألعاب'));
     q.oninput();
     return [el('h2', { textContent: 'متجر الألعاب' }), q, el('br'), out];
   }],
@@ -323,7 +234,7 @@ function render() {
   $('app').replaceChildren(...PAGES[page][2]().filter(Boolean), ...pageAds(page).filter(Boolean)); scrollTo(0, 0);
 }
 let installer;
-const install = btn('📲 ثبّت الموقع', async () => {
+const install = btn('📲 ثبّت التطبيق', async () => {
   if (!installer) return alert('من قائمة المتصفح ⋮ اختار "إضافة إلى الشاشة الرئيسية"');
   installer.prompt(); installer = null;
 });
