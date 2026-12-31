@@ -106,12 +106,8 @@ const AD = {
   short: ['8bf335a6d88e0baab92e5203b3222882', 160, 300]
 };
 function ad(kind) {
-  const [key, width, height] = AD[kind], end = '<\/script>';
-  const code = kind === 'native'
-    ? `<script async data-cfasync="false" src="https://bicea.org/21/${key}">${end}<div id="container-${key}"></div>`
-    : `<script>atOptions={key:'${key}',format:'iframe',height:${height},width:${width},params:{}}${end}<script data-cfasync="false" src="https://bicea.org/22/${key}">${end}`;
-  const frame = el('iframe', { width, height, title: 'إعلان', loading: 'lazy' });
-  frame.srcdoc = '<body style="margin:0">' + code;
+  const [, width, height] = AD[kind];
+  const frame = el('iframe', { width, height, title: 'إعلان', src: '/ad.html?' + kind });
   return el('div', { className: 'ad' }, el('small', { textContent: 'إعلان' }), frame);
 }
 const banner = () => ad(innerWidth >= 760 ? 'wide' : innerWidth >= 500 ? 'mid' : 'small');
