@@ -1,0 +1,103 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gamerz Play</title><link rel="icon" href="/icon.png"><meta property="og:image" content="/og.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#0b2470,#03040c 55%) fixed #03040c;color:#eaf2ff;font:500 16px/1.7 Cairo,sans-serif;padding-bottom:90px}
+main{max-width:900px;margin:auto;padding:14px}h1,h2{font-weight:900;margin:8px 0}h2{color:#16d5ff}a{color:#16d5ff}
+.hero{width:100%;border-radius:20px;box-shadow:0 0 40px #0a6cff66}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:#0b1533cc;border:1px solid #1d4aa8;border-radius:18px;padding:14px;animation:in .4s}
+.card img,iframe{width:100%;border-radius:12px;border:0}img.wide,iframe{aspect-ratio:16/9;object-fit:cover}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.btn{display:inline-block;background:linear-gradient(90deg,#0a6cff,#16d5ff);color:#fff;border:0;border-radius:12px;padding:10px 20px;font:900 15px Cairo,sans-serif;text-decoration:none;cursor:pointer;margin:6px 0}
+input{width:100%;background:#02061a;border:1px solid #1d4aa8;color:#fff;border-radius:12px;padding:12px;font:inherit;text-align:center}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:space-around;background:#050b20f2;border-top:1px solid #1d4aa8;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+nav a{text-decoration:none;text-align:center;font-size:12px;color:#8fb4ee}nav a b{display:block;font-size:22px}nav a.on{color:#16d5ff;text-shadow:0 0 12px #16d5ff}
+.time{font:900 28px Cairo;color:#ffd23f}#ad{background:#0a6cff;text-align:center;padding:6px;display:block;color:#fff}canvas{width:100%;border-radius:14px}
+</style></head><body>
+<a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
+const https = u => /^https:\/\//.test(u || '') ? u : '';
+const link = (url, text) => https(url) && el('a', { className: 'btn', href: url, target: '_blank', rel: 'noopener', textContent: text });
+const img = url => https(url) && el('img', { className: 'wide', src: url, loading: 'lazy', alt: '' });
+const ytId = u => String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)?.[1];
+const when = t => Date.parse(t) ? new Date(t).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const card = (...k) => el('div', { className: 'card' }, ...k);
+const grid = (items, make, empty) => items.length ? el('div', { className: 'grid' }, ...items.map(make)) : card(empty);
+const pinned = a => [...a].sort((x, y) => (String(y.pinned) === 'true') - (String(x.pinned) === 'true'));
+const video = v => card(el('a', { href: 'https://youtu.be/' + v.id, target: '_blank' }, img(`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)), el('b', { textContent: v.title }));
+let D, timers = [];
+
+function countdown(s) {
+  const t = el('div', { className: 'time' });
+  const tick = () => {
+    const d = Math.max(0, Date.parse(s.time) - Date.now()) / 1000 | 0;
+    t.textContent = d ? `${d / 86400 | 0} يوم ${String(d / 3600 % 24 | 0).padStart(2, '0')}:${String(d / 60 % 60 | 0).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}` : 'بدأ دلوقتي 🔥';
+  };
+  tick(); timers.push(setInterval(tick, 1000));
+  return card(el('b', { textContent: (s.type === 'live' ? '🔴 بث مباشر: ' : '🎬 الفيديو الجاي: ') + s.title }), t, el('div', { textContent: when(s.time) }), link(s.url, 'افتح'));
+}
+
+const PAGES = {
+  home: ['🏠', 'الرئيسية', () => [
+    el('img', { className: 'hero', src: innerWidth < 700 ? '/banner-m.webp' : '/banner.webp', alt: 'Gamerz Play' }),
+    ...D.schedule.filter(s => s.status !== 'cancelled' && Date.parse(s.time) > Date.now() - 7200000).map(countdown),
+    link('https://youtube.com/channel/' + D.channel + '?sub_confirmation=1', '▶ اشترك في القناة'),
+    ...D.settings.filter(s => https(s.value) && !/^(ad_|site)/.test(s.name)).map(s => link(s.value, s.name)),
+    el('h2', { textContent: 'أحدث فيديو' }), grid(D.videos.slice(0, 1), video, 'لسه مفيش فيديوهات')
+  ]],
+  videos: ['🎬', 'الفيديوهات', () => [el('h2', { textContent: 'آخر الفيديوهات' }), grid(D.videos, video, 'لسه مفيش فيديوهات')]],
+  posts: ['📰', 'المنشورات', () => [el('h2', { textContent: 'المنشورات' }), grid(pinned([...D.posts].reverse()), p => card(img(p.image), el('h2', { textContent: p.title }), el('p', { textContent: p.body })), 'مفيش منشورات لسه')]],
+  events: ['🏆', 'الفعاليات', () => [el('h2', { textContent: 'الفعاليات' }), grid(pinned(D.events), e => card(img(e.image), el('h2', { textContent: e.title }), el('p', { textContent: e.details }), el('small', { textContent: when(e.start) + (e.end ? ' ← ' + when(e.end) : '') }), link(e.url, 'اشترك')), 'مفيش فعاليات دلوقتي')]],
+  store: ['🎮', 'المتجر', () => {
+    const out = el('div'), q = el('input', { placeholder: '🔎 دور على لعبة' });
+    q.oninput = () => out.replaceChildren(grid(pinned(D.games).filter(g => `${g.name} ${g.category}`.toLowerCase().includes(q.value.toLowerCase())),
+      g => card(img(g.image), el('h2', { textContent: g.name }), el('small', { textContent: [g.category, g.size].filter(Boolean).join(' • ') }), el('p', { textContent: g.desc }), link(g.url, '⬇ تنزيل')), 'مفيش ألعاب'));
+    q.oninput();
+    return [el('h2', { textContent: 'متجر الألعاب' }), q, el('br'), out];
+  }],
+  box: ['🔐', 'السري', () => {
+    const code = el('input', { placeholder: 'GP-XXXXXX', dir: 'ltr' }), out = el('div');
+    const open = el('button', { className: 'btn', textContent: 'افتح الصندوق 🎁' });
+    open.onclick = async () => {
+      const res = await fetch('/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code.value }) });
+      const r = await res.json();
+      if (!res.ok) return out.replaceChildren(card(r.error));
+      const id = ytId(r.gift);
+      out.replaceChildren(card(el('h2', { textContent: `👑 إنت البطل رقم ${r.rank}` }), el('p', { textContent: r.message }),
+        id ? el('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + id, allowFullscreen: true }) : link(r.gift, 'افتح الهدية'), fanCard(r)));
+    };
+    return [el('h2', { textContent: 'الصندوق السري' }), card(el('p', { textContent: 'اكتب الكود اللي في آخر الفيديو' }), code, open), out];
+  }]
+};
+
+function fanCard(r) {
+  const name = el('input', { placeholder: 'اكتب اسمك', maxLength: 20 }), out = el('div');
+  const make = el('button', { className: 'btn', textContent: 'اعمل كارت البطل' });
+  make.onclick = async () => {
+    const c = el('canvas', { width: 1080, height: 1350 }), x = c.getContext('2d');
+    x.fillStyle = '#061038'; x.fillRect(0, 0, 1080, 1350); x.strokeStyle = '#16d5ff'; x.lineWidth = 14; x.strokeRect(40, 40, 1000, 1270);
+    const a = new Image(); a.src = '/avatar.webp';
+    try { await a.decode(); x.drawImage(a, 290, 110, 500, 500); } catch {}
+    x.textAlign = 'center'; x.direction = 'rtl';
+    [['Gamerz Play', 750, 90, '#fff'], [name.value || 'بطل', 910, 100, '#16d5ff'], [`البطل رقم ${r.rank} 👑`, 1070, 70, '#ffd23f'], [r.video || '', 1210, 44, '#fff']]
+      .forEach(([t, y, size, color]) => { x.fillStyle = color; x.font = `900 ${size}px Cairo`; x.fillText(t, 540, y, 920); });
+    out.replaceChildren(c, el('a', { className: 'btn', textContent: 'احفظ الكارت 📥', download: 'gamerz-play.png', href: c.toDataURL() }));
+  };
+  return el('div', {}, name, make, out);
+}
+
+function render() {
+  timers.forEach(clearInterval); timers = [];
+  const page = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  $('nav').replaceChildren(...Object.entries(PAGES).map(([k, [icon, name]]) => el('a', { href: '#' + k, className: k === page ? 'on' : '' }, el('b', { textContent: icon }), name)));
+  const set = Object.fromEntries(D.settings.map(s => [s.name, s.value]));
+  if (String(set.maintenance) === 'true') return $('app').replaceChildren(card('🛠 الموقع تحت الصيانة، راجعين قريب'));
+  const ad = $('ad'); ad.hidden = !(String(set.ad_on) === 'true' && set.ad_text); ad.textContent = set.ad_text || ''; if (https(set.ad_url)) ad.href = set.ad_url;
+  $('app').replaceChildren(...PAGES[page][2]().filter(Boolean)); scrollTo(0, 0);
+}
+fetch('/api/data').then(r => r.json()).then(d => { D = d; render(); addEventListener('hashchange', render); })
+  .catch(() => $('app').textContent = 'حصل خطأ، حدّث الصفحة');
+</script></body></html>
