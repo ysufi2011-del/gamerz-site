@@ -24,7 +24,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .thumb{position:relative;cursor:pointer}.thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:#0a6cffdd;display:grid;place-items:center;font-size:24px;box-shadow:0 0 25px #16d5ff}
 .ghost{background:none;border:1px solid #16d5ff}nav{border-radius:22px 22px 0 0;backdrop-filter:blur(12px)}
 .bar{display:block;width:100%;margin:6px 0;border:1px solid #1d4aa8;border-radius:10px;padding:8px 12px;color:#fff;font:inherit;cursor:pointer;text-align:start}
-.ad{margin:18px auto;text-align:center;opacity:0;animation:in .8s .4s forwards}.ad small{display:block;color:#6f86b5;font-size:11px}.ad iframe{width:auto;max-width:100%;aspect-ratio:auto;border-radius:10px}
+.ad{margin:18px auto;text-align:center;opacity:0;animation:in .8s .4s forwards}.ad small{display:block;color:#6f86b5;font-size:11px}.ad iframe{max-width:100%;aspect-ratio:auto;border-radius:10px}
 .side{position:fixed;top:90px;left:8px;display:none}@media(min-width:1260px){.side{display:block}}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.tiles a{text-decoration:none;text-align:center;background:#0a1435b3;border:1px solid #1d4aa8;border-radius:16px;padding:12px 4px;color:#fff;transition:.2s}.tiles a:active{transform:scale(.93)}.tiles b{display:block;font-size:30px;animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}@keyframes glow{50%{box-shadow:0 0 60px #16d5ff}}.top img{animation:glow 3s infinite}
@@ -116,7 +116,8 @@ const AD = {
 };
 function ad(kind) {
   const [, width, height] = AD[kind];
-  const frame = el('iframe', { width, height, title: 'إعلان', src: '/ad.html?' + kind });
+  const frame = el('iframe', { width, height, title: 'إعلان', scrolling: 'no', src: '/ad.html?' + kind });
+  frame.style.cssText = `width:${width}px;height:${height}px`;
   return el('div', { className: 'ad' }, el('small', { textContent: 'إعلان' }), frame);
 }
 const banner = () => ad(innerWidth >= 760 ? 'wide' : innerWidth >= 500 ? 'mid' : 'small');
@@ -219,7 +220,7 @@ function render() {
   const extra = { home: 'box', videos: 'native', posts: 'box', events: 'native', store: 'box', box: null }[page];
   $('app').replaceChildren(...content); scrollTo(0, 0);
   // an ad problem must never break the page
-  try { $('app').append(...[extra && ad(extra), banner()].filter(Boolean)); } catch (e) { console.error(e); }
+  try { $('app').append(...[extra && ad(extra), banner()].filter(Boolean)); if (page === 'home') $('app').children[0].after(banner()); } catch (e) { console.error(e); }
 }
 let installer;
 const install = btn('📲 تثبيت التطبيق', async () => {
