@@ -95,7 +95,7 @@ function pollCard(p) {
   return card(img(p.image), el('h2', { textContent: p.question }), list, btn('شارك التصويت 📤', () => share(p.question, location.origin + '/#events'), 'ghost'));
 }
 
-// Ads run in a sandboxed frame: they cannot redirect or read the site
+// Ad codes run as given, each in its own frame so their settings don't clash
 const AD = {
   native: ['f850d9a63f98b81624b6be341b318f2c', 320, 300],
   small: ['5b62d8368b90dd4932251f8ad6337402', 320, 50],
@@ -111,7 +111,6 @@ function ad(kind) {
     ? `<script async data-cfasync="false" src="https://bicea.org/21/${key}">${end}<div id="container-${key}"></div>`
     : `<script>atOptions={key:'${key}',format:'iframe',height:${height},width:${width},params:{}}${end}<script data-cfasync="false" src="https://bicea.org/22/${key}">${end}`;
   const frame = el('iframe', { width, height, title: 'إعلان', loading: 'lazy' });
-  frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
   frame.srcdoc = '<body style="margin:0">' + code;
   return el('div', { className: 'ad' }, el('small', { textContent: 'إعلان' }), frame);
 }
