@@ -123,7 +123,6 @@ const PAGES = {
     link('https://youtube.com/channel/' + D.channel + '?sub_confirmation=1', '▶ اشترك في القناة'),
     ...D.settings.filter(s => https(s.value) && !/^(ad_|site)/.test(s.name)).map(s => link(s.value, s.name)),
     el('div', { className: 'tiles' }, ...Object.entries(PAGES).slice(1).map(([k, [icon, name]]) => el('a', { href: '#' + k }, el('b', { textContent: icon }), name))),
-    banner(),
     el('h2', { textContent: 'أحدث فيديو' }), grid(D.videos.slice(0, 1), video, 'لسه مفيش فيديوهات')
   ]],
   videos: ['🎬', 'الفيديوهات', () => {
@@ -201,9 +200,12 @@ function render() {
   const set = Object.fromEntries(D.settings.map(s => [s.name, s.value]));
   if (String(set.maintenance) === 'true') return $('app').replaceChildren(card('🛠 الموقع تحت الصيانة، راجعين قريب'));
   const bar = $('ad'); bar.hidden = !(String(set.ad_on) === 'true' && set.ad_text); bar.textContent = set.ad_text || ''; if (https(set.ad_url)) bar.href = set.ad_url;
-  const content = PAGES[page][2]().filter(Boolean);
+  let content;
+  try { content = PAGES[page][2]().filter(Boolean); } catch (e) { console.error(e); content = [card('القسم ده فيه مشكلة: ' + e.message)]; }
   const extra = { home: 'box', videos: 'native', posts: 'box', events: 'native', store: 'box', box: null }[page];
-  $('app').replaceChildren(...content, ...[extra && ad(extra), banner()].filter(Boolean)); scrollTo(0, 0);
+  $('app').replaceChildren(...content); scrollTo(0, 0);
+  // an ad problem must never break the page
+  try { $('app').append(...[extra && ad(extra), banner()].filter(Boolean)); } catch (e) { console.error(e); }
 }
 let installer;
 const install = btn('📲 تثبيت التطبيق', async () => {
@@ -216,6 +218,20 @@ addEventListener('appinstalled', () => install.remove());
 if (!matchMedia('(display-mode: standalone)').matches) document.body.append(install);
 if (innerWidth >= 1260) { const side = ad(innerHeight >= 720 ? 'tower' : 'short'); side.classList.add('side'); document.body.append(side); }
 navigator.serviceWorker?.register('/sw.js');
-fetch('/api/data').then(r => r.json()).then(d => { D = d; render(); addEventListener('hashchange', render); })
-  .catch(() => $('app').textContent = 'حصل خطأ، حدّث الصفحة');
+// The site always opens; if data is missing it says why and offers a retry
+async function load() {
+  let d = {}, problem = '';
+  try {
+    const r = await fetch('/api/data');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d = await r.json();
+  } catch (e) { problem = e.message; }
+  D = { channel: 'UCg4kNDT2W9c-GJLOz-arbvg' };
+  for (const k of ['videos', 'schedule', 'posts', 'events', 'polls', 'games', 'settings']) D[k] = Array.isArray(d[k]) ? d[k] : [];
+  D.polls.forEach(p => p.votes ||= {});
+  render();
+  if (problem) $('app').prepend(card(el('p', { textContent: `⚠️ البيانات لسه موصلتش (${problem})` }), btn('حاول تاني 🔄', load)));
+}
+addEventListener('hashchange', () => D && render());
+load();
 </script></body></html>
