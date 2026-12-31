@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;display:flex;justify-content:center">
+<script>
+var ADS = {
+  native: ['f850d9a63f98b81624b6be341b318f2c'],
+  small: ['5b62d8368b90dd4932251f8ad6337402', 320, 50],
+  mid: ['166cd58b23025f779c721b842fe3e09c', 468, 60],
+  wide: ['3056e36b9bdeb9db95b27f30df8df585', 728, 90],
+  box: ['31edb1c34ca7516dd3269f506b7fc6de', 300, 250],
+  tower: ['9e0e13f218fd117df4bed7bc4874fc09', 160, 600],
+  short: ['8bf335a6d88e0baab92e5203b3222882', 160, 300]
+};
+var a = ADS[location.search.slice(1)];
+if (a && a.length === 1) {
+  document.write('<script async data-cfasync="false" src="https://bicea.org/21/' + a[0] + '"><\/script><div id="container-' + a[0] + '"></div>');
+} else if (a) {
+  window.atOptions = { key: a[0], format: 'iframe', width: a[1], height: a[2], params: {} };
+  document.write('<script data-cfasync="false" src="https://bicea.org/22/' + a[0] + '"><\/script>');
+}
+</script></body></html>
