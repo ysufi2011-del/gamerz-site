@@ -11,7 +11,7 @@ async function videos() {
 }
 export default async function handler(req, res) {
   // codes are never sent to the browser
-  const names = ['schedule', 'posts', 'events', 'games', 'polls', 'settings'];
+  const names = ['schedule', 'posts', 'events', 'games', 'polls', 'settings', 'designs', 'platforms', 'support'];
   const all = await Promise.all(names.map(n => read(n).catch(() => [])));
   const out = Object.fromEntries(names.map((n, i) => [n, all[i].filter(x => !yes(x.hidden))]));
   await Promise.all(out.polls.map(async p => {
