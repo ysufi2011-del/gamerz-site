@@ -2,47 +2,40 @@
 <title>Gamerz Play</title><link rel="icon" href="/icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#03040c"><meta property="og:image" content="/og.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#0b2470,#03040c 55%) fixed #03040c;color:#eaf2ff;font:500 16px/1.7 Cairo,sans-serif;padding-bottom:90px}
-main{max-width:900px;margin:auto;padding:14px}h1,h2{font-weight:900;margin:8px 0}h2{color:#16d5ff}a{color:#16d5ff}
-.hero{width:100%;border-radius:20px;box-shadow:0 0 40px #0a6cff66}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.card{background:#0b1533cc;border:1px solid #1d4aa8;border-radius:18px;padding:14px;animation:in .4s}
-.card img,iframe{width:100%;border-radius:12px;border:0}img.wide,iframe{aspect-ratio:16/9;object-fit:cover}
-@keyframes in{from{opacity:0;transform:translateY(12px)}}
-.btn{display:inline-block;background:linear-gradient(90deg,#0a6cff,#16d5ff);color:#fff;border:0;border-radius:12px;padding:10px 20px;font:900 15px Cairo,sans-serif;text-decoration:none;cursor:pointer;margin:6px 0}
-input{width:100%;background:#02061a;border:1px solid #1d4aa8;color:#fff;border-radius:12px;padding:12px;font:inherit;text-align:center}
-nav{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:space-around;background:#050b20f2;border-top:1px solid #1d4aa8;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
-nav a{text-decoration:none;text-align:center;font-size:12px;color:#8fb4ee}nav a b{display:block;font-size:22px}nav a.on{color:#16d5ff;text-shadow:0 0 12px #16d5ff}
-.time{font:900 28px Cairo;color:#ffd23f}#ad{background:#0a6cff;text-align:center;padding:6px;display:block;color:#fff}canvas{width:100%;border-radius:14px}
-body{background:#03040c}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#03040c99,#03040ce6 60%,#03040c),url(/banner.webp) center top/cover}
-@media(max-width:700px){body::before{background-image:linear-gradient(#03040c88,#03040ce6 60%,#03040c),url(/banner-m.webp)}}
-.card{background:#0a1435b3;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0008,inset 0 1px #ffffff18;transition:.2s}
-.card:hover{transform:translateY(-4px);border-color:#16d5ff}
-.top{text-align:center;padding:26px 0}.top img{width:110px;height:110px;border-radius:50%;border:3px solid #16d5ff;box-shadow:0 0 35px #16d5ff}
-.top h1{font-size:40px;line-height:1.3;background:linear-gradient(#fff,#16d5ff);-webkit-background-clip:text;color:transparent}
-.thumb{position:relative;cursor:pointer}.thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:#0a6cffdd;display:grid;place-items:center;font-size:24px;box-shadow:0 0 25px #16d5ff}
-.ghost{background:none;border:1px solid #16d5ff}nav{border-radius:22px 22px 0 0;backdrop-filter:blur(12px)}
-.bar{display:block;width:100%;margin:6px 0;border:1px solid #1d4aa8;border-radius:10px;padding:8px 12px;color:#fff;font:inherit;cursor:pointer;text-align:start}
-.ad{margin:18px auto;text-align:center;opacity:0;animation:in .8s .4s forwards}.ad small{display:block;color:#6f86b5;font-size:11px}.ad iframe{max-width:100%;aspect-ratio:auto;border-radius:10px}
-.side{position:fixed;top:90px;left:8px;display:none}@media(min-width:1260px){.side{display:block}}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.tiles a{text-decoration:none;text-align:center;background:#0a1435b3;border:1px solid #1d4aa8;border-radius:16px;padding:12px 4px;color:#fff;transition:.2s}.tiles a:active{transform:scale(.93)}.tiles b{display:block;font-size:30px;animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-5px)}}@keyframes glow{50%{box-shadow:0 0 60px #16d5ff}}.top img{animation:glow 3s infinite}
-#app>*{animation:in .5s both}.btn:active{transform:scale(.95)}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
-/* lighter effects so scrolling stays smooth on phones */
-html{scroll-behavior:smooth}body{background-attachment:scroll}
-.card,nav{backdrop-filter:none}.card{background:#0a1435e6;animation:none}nav{background:#050b20f7}
-.top img{animation:none}.tiles b{animation:none}#app>*{animation:in .25s both}
-@media(hover:none){.card:hover{transform:none}}
-.apps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
-.card .app-icon{width:96px;height:96px;border-radius:22%;object-fit:contain;background:#02061a;box-shadow:0 6px 18px #0009}
-.app p{margin:0;font-size:13px;color:#a9bfe8}.app .btn{width:100%;margin-top:auto}
-.grid>.ad,.apps>.ad{grid-column:1/-1;margin:0}
-#dock{position:fixed;inset-inline:0;bottom:76px;z-index:4;text-align:center;background:#050b20f7;padding:4px}#dock .ad{margin:0}#dock button{position:absolute;top:-24px;left:6px;background:#050b20;color:#fff;border:1px solid #1d4aa8;border-radius:8px}
-body{padding-bottom:170px}
-</style></head><body>
+:root{--blue:#0a6cff;--cyan:#16d5ff;--line:#2a5ccc55;--card:#0b1535f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#03040c;color:#eef4ff;font:500 15px/1.8 Cairo,sans-serif;padding-bottom:180px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#03040c99,#03040ce8 55%,#03040c),url(/banner.webp) center top/cover}
+@media(max-width:700px){body::before{background-image:linear-gradient(#03040c88,#03040ce8 55%,#03040c),url(/banner-m.webp)}}
+main{max-width:920px;margin:auto;padding:14px}#app>*{animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1,h2{font-weight:900;margin:6px 0;line-height:1.5}h2{font-size:19px}#app>h2{display:flex;align-items:center;gap:10px;margin:22px 0 10px}#app>h2::before{content:"";width:5px;height:24px;border-radius:5px;background:linear-gradient(var(--cyan),var(--blue))}
+a{color:var(--cyan)}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:linear-gradient(160deg,#122257f0,var(--card));border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 10px 30px #0007,inset 0 1px #ffffff14;transition:transform .2s,border-color .2s}
+@media(hover:hover){.card:hover{transform:translateY(-4px);border-color:var(--cyan)}}
+.card img,.card iframe{width:100%;border:0;border-radius:14px}img.wide,.thumb iframe{aspect-ratio:16/9;object-fit:cover}.card iframe{aspect-ratio:16/9}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--blue),var(--cyan));color:#fff;border:0;border-radius:40px;padding:9px 22px;margin:6px 0;font:900 14px Cairo,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px #0a6cff55;transition:transform .15s}
+.btn:active{transform:scale(.95)}.ghost{background:#0a6cff1a;border:1px solid var(--line);box-shadow:none}
+input{width:100%;background:#030a22;border:1px solid var(--line);color:#fff;border-radius:40px;padding:12px 18px;font:inherit;text-align:center;outline:0}input:focus{border-color:var(--cyan)}
+.top{text-align:center;padding:30px 14px 22px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(circle at 50% 0,#0a6cff55,#0b153599 70%)}
+.top img{width:104px;height:104px;border-radius:50%;border:3px solid var(--cyan);box-shadow:0 0 36px #16d5ff88}
+.top h1{font-size:38px;background:linear-gradient(#fff,var(--cyan));-webkit-background-clip:text;color:transparent}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.tiles a{text-decoration:none;text-align:center;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 4px;transition:transform .15s}.tiles a:active{transform:scale(.93)}.tiles b{display:block;font-size:28px}
+.thumb{position:relative;cursor:pointer}.thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:#0a6cffdd;display:grid;place-items:center;font-size:22px;box-shadow:0 0 24px var(--cyan)}
+.apps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.card .app-icon{width:92px;height:92px;border-radius:22%;object-fit:contain;background:#030a22}.app p{margin:0;font-size:13px;color:#a9bfe8}.app .btn{width:100%;margin-top:auto}
+.bar{display:block;width:100%;margin:6px 0;border:1px solid var(--line);border-radius:14px;padding:9px 14px;color:#fff;font:inherit;cursor:pointer;text-align:start}
+.time{font:900 28px Cairo,sans-serif;color:#ffd23f}canvas{width:100%;border-radius:16px}#ad{background:var(--blue);text-align:center;padding:6px;display:block;color:#fff}#ad[hidden]{display:none}
+nav{position:fixed;bottom:8px;inset-inline:8px;max-width:600px;margin:auto;z-index:5;display:flex;justify-content:space-around;background:#08102cf7;border:1px solid var(--line);border-radius:26px;padding:6px 2px;box-shadow:0 10px 30px #000a}
+nav a{flex:1;text-decoration:none;text-align:center;font-size:11px;color:#8fb4ee;border-radius:18px;padding:2px 0}nav a b{display:block;font-size:20px}nav a.on{color:#fff;background:linear-gradient(var(--blue),#0a6cff55)}
+/* ad slots: one consistent frame everywhere */
+.ad{margin:18px auto;width:fit-content;max-width:100%;padding:6px 8px 8px;text-align:center;background:#08102cd9;border:1px solid var(--line);border-radius:16px}
+.ad small{display:block;color:#7d93c4;font-size:10px;line-height:1.6}.ad iframe{display:block;margin:auto;max-width:100%;border:0;border-radius:8px}
+.grid>.ad,.apps>.ad{grid-column:1/-1;margin:auto}
+#dock{position:fixed;inset-inline:0;bottom:80px;z-index:4;pointer-events:none}#dock .ad{margin:0 auto;padding:3px;pointer-events:auto}#dock small{display:none}
+#dock button{position:absolute;top:-22px;left:8px;pointer-events:auto;background:#08102c;color:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.side{position:fixed;top:90px;left:8px;display:none;margin:0}@media(min-width:1260px){.side{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head><body>
 <a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
 <script>
 const $ = id => document.getElementById(id);
@@ -65,10 +58,24 @@ async function share(title, url, file) {
 }
 const btn = (text, onclick, more = '') => el('button', { className: 'btn ' + more, textContent: text, onclick });
 const video = v => {
-  const box = el('div', { className: 'thumb' }, img(`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`));
-  box.onclick = () => { box.className = ''; box.replaceChildren(el('iframe', { src: `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1`, allow: 'autoplay; encrypted-media', allowFullscreen: true })); };
-  return card(box, el('p', { textContent: v.title }), btn('شارك 📤', () => share(v.title, 'https://youtu.be/' + v.id), 'ghost'));
+  const box = el('a', { href: '#watch/' + v.id, className: 'thumb' }, img(`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`));
+  box.style.display = 'block';
+  return card(box, el('p', { textContent: v.title }), btn('شارك 📤', () => share(v.title, location.origin + '/#watch/' + v.id), 'ghost'));
 };
+function watch(id) {
+  if (!/^[\w-]{11}$/.test(id)) return [card('الفيديو مش موجود')];
+  const v = D.videos.find(x => x.id === id) || { id, title: 'فيديو' };
+  const others = D.videos.filter(x => x.id !== id);
+  return [
+    card(el('iframe', { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`, allow: 'autoplay; encrypted-media; picture-in-picture', allowFullscreen: true, title: v.title }),
+      el('h2', { textContent: v.title }),
+      btn('شارك 📤', () => share(v.title, location.origin + '/#watch/' + id)), ' ',
+      link('https://youtu.be/' + id, 'افتح في يوتيوب'), ' ',
+      link('https://youtube.com/channel/' + D.channel + '?sub_confirmation=1', 'اشترك 🔔')),
+    banner(),
+    el('h2', { textContent: 'فيديوهات تانية' }), grid(others, video, 'مفيش فيديوهات تانية')
+  ];
+}
 const saved = () => { try { return JSON.parse(localStorage.gpCards || '[]'); } catch { return []; } };
 let D, timers = [];
 
@@ -120,7 +127,6 @@ const AD = {
 function ad(kind) {
   const [, width, height] = AD[kind];
   const frame = el('iframe', { width, height, title: 'إعلان', scrolling: 'no', src: '/ad.html?' + kind });
-  frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
   frame.style.cssText = `width:${width}px;height:${height}px`;
   return el('div', { className: 'ad' }, el('small', { textContent: 'إعلان' }), frame);
 }
@@ -131,13 +137,6 @@ function feedAds() {
   const list = $('app').querySelector('.grid,.apps');
   if (list && list.children.length > 4) list.children[3].after(ad('box'));
 }
-// small closable banner above the menu
-function dock() {
-  const d = el('div', { id: 'dock' }, ad(innerWidth >= 760 ? 'wide' : 'small'));
-  d.append(el('button', { textContent: '✕', ariaLabel: 'اقفل الإعلان', onclick: () => d.remove() }));
-  document.body.append(d);
-}
-
 const PAGES = {
   home: ['🏠', 'الرئيسية', () => [
     el('div', { className: 'top' }, el('img', { src: '/avatar.webp', alt: '' }), el('h1', { textContent: 'Gamerz Play' }), el('div', { textContent: '🎮 ألعاب • تحديات • مفاجآت' }), btn('شارك الموقع 📤', () => share('Gamerz Play', location.origin), 'ghost')),
@@ -226,13 +225,14 @@ function fanCard(r) {
 
 function render() {
   timers.forEach(clearInterval); timers = [];
-  const page = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  const hash = location.hash.slice(1), watching = hash.startsWith('watch/') ? hash.slice(6) : '';
+  const page = watching ? 'videos' : PAGES[hash] ? hash : 'home';
   $('nav').replaceChildren(...Object.entries(PAGES).map(([k, [icon, name]]) => el('a', { href: '#' + k, className: k === page ? 'on' : '' }, el('b', { textContent: icon }), name)));
   const set = Object.fromEntries(D.settings.map(s => [s.name, s.value]));
   if (String(set.maintenance) === 'true') return $('app').replaceChildren(card('🛠 الموقع تحت الصيانة، راجعين قريب'));
   const bar = $('ad'); bar.hidden = !(String(set.ad_on) === 'true' && set.ad_text); bar.textContent = set.ad_text || ''; if (https(set.ad_url)) bar.href = set.ad_url;
   let content;
-  try { content = PAGES[page][2]().filter(Boolean); } catch (e) { console.error(e); content = [card('القسم ده فيه مشكلة: ' + e.message)]; }
+  try { content = (watching ? watch(watching) : PAGES[page][2]()).filter(Boolean); } catch (e) { console.error(e); content = [card('القسم ده فيه مشكلة: ' + e.message)]; }
   const extra = { home: 'box', videos: 'native', posts: 'box', events: 'native', store: 'box', box: null }[page];
   $('app').replaceChildren(...content); scrollTo(0, 0);
   // an ad problem must never break the page
@@ -243,7 +243,7 @@ const install = btn('📲 تثبيت التطبيق', async () => {
   if (!installer) return alert('من قائمة المتصفح ⋮ اختار "إضافة إلى الشاشة الرئيسية"');
   installer.prompt(); installer = null;
 });
-install.style.cssText = 'position:fixed;bottom:170px;left:12px;z-index:5';
+install.style.cssText = 'position:fixed;bottom:152px;left:12px;z-index:5';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
 addEventListener('appinstalled', () => install.remove());
 if (!matchMedia('(display-mode: standalone)').matches) document.body.append(install);
@@ -264,6 +264,5 @@ async function load() {
   if (problem) $('app').prepend(card(el('p', { textContent: `⚠️ البيانات لسه موصلتش (${problem})` }), btn('حاول تاني 🔄', load)));
 }
 addEventListener('hashchange', () => D && render());
-dock();
 load();
 </script></body></html>
