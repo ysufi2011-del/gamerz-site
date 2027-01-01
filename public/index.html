@@ -29,13 +29,30 @@ nav a{flex:1;text-decoration:none;text-align:center;font-size:11px;color:#8fb4ee
 /* ad slots: one consistent frame everywhere */
 .ad{margin:18px auto;width:fit-content;max-width:100%;padding:6px 8px 8px;text-align:center;background:#08102cd9;border:1px solid var(--line);border-radius:16px}
 .ad small{display:block;color:#7d93c4;font-size:10px;line-height:1.6}.ad iframe{display:block;margin:auto;max-width:100%;border:0;border-radius:8px}
-.grid>.ad,.apps>.ad{grid-column:1/-1;margin:auto}
+.grid>.ad,.apps>.ad{margin:auto;align-self:center}.apps>.ad{grid-column:1/-1}
 #dock{position:fixed;inset-inline:0;bottom:80px;z-index:4;pointer-events:none}#dock .ad{margin:0 auto;padding:3px;pointer-events:auto}#dock small{display:none}
 #dock button{position:absolute;top:-22px;left:8px;pointer-events:auto;background:#08102c;color:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .side{position:fixed;top:90px;left:8px;display:none;margin:0}@media(min-width:1260px){.side{display:block}}
+/* cinema theme */
+:root{--blue:#5b4bff;--cyan:#22e1ff;--line:#ffffff14;--card:#11131f}
+body{background:#07080f;font-size:15px;padding-top:64px}
+body::before,body::after{content:"";position:fixed;z-index:-1;inset:0;background:radial-gradient(60% 40% at 90% 0,#5b4bff40,transparent),radial-gradient(60% 40% at 0 60%,#22e1ff1f,transparent),#07080f}
+body::after{display:none}main{max-width:1060px}
+header{position:fixed;top:0;inset-inline:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#07080fee;border-bottom:1px solid var(--line)}header img{width:38px;height:38px;border-radius:12px}header b{font-size:18px;font-weight:900;flex:1}header .btn{margin:0;padding:5px 16px}
+.card{background:var(--card);border-color:var(--line);border-radius:18px;box-shadow:0 14px 30px #0006}
+@media(hover:hover){.card:hover{transform:translateY(-6px);border-color:var(--blue)}}
+.btn{background:linear-gradient(100deg,var(--blue),var(--cyan));box-shadow:0 8px 22px #5b4bff55;border-radius:14px}.ghost{background:#ffffff0d;border-color:var(--line)}
+.hero{position:relative;display:block;aspect-ratio:16/10;max-height:460px;width:100%;border-radius:26px;overflow:hidden;background:#11131f url(/banner-m.webp) center/cover;color:#fff;text-decoration:none;box-shadow:0 24px 50px #5b4bff33}
+.hero>img{width:100%;height:100%;object-fit:cover}.hero div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:18px;background:linear-gradient(transparent 35%,#07080ff5)}.hero h1{font-size:21px}.hero span{background:linear-gradient(100deg,var(--blue),var(--cyan));border-radius:12px;padding:6px 20px;font-weight:900}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}.rail>*{flex:0 0 78%;max-width:300px;scroll-snap-align:start}
+#app>h2::before{background:linear-gradient(var(--cyan),var(--blue))}
+.tiles{grid-template-columns:repeat(4,1fr)}.tiles a{background:var(--card);border-color:var(--line);font-size:12px}
+nav{background:#11131ff7;border-color:var(--line);border-radius:22px}nav a.on{background:linear-gradient(100deg,var(--blue),#22e1ff66)}
+.ad{background:#0d0f19;border-color:var(--line)}.card>iframe{box-shadow:0 0 40px #5b4bff44}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head><body>
+<header><img src="/icon-192.png" alt=""><b>Gamerz Play</b><a class="btn" target="_blank" rel="noopener" href="https://youtube.com/channel/UCg4kNDT2W9c-GJLOz-arbvg?sub_confirmation=1">اشترك 🔔</a></header>
 <a id="ad" hidden></a><main id="app">جاري التحميل…</main><nav id="nav"></nav>
 <script>
 const $ = id => document.getElementById(id);
@@ -111,7 +128,7 @@ function pollCard(p) {
     }), el('small', { textContent: `${total} صوت ${ended ? '• انتهى' : ''}` }));
   };
   draw();
-  return card(img(p.image), el('h2', { textContent: p.question }), list, btn('شارك التصويت 📤', () => share(p.question, location.origin + '/#events'), 'ghost'));
+  return card(img(p.image), el('h2', { textContent: p.question }), list, btn('شارك التصويت 📤', () => share(p.question, location.origin + '/#community'), 'ghost'));
 }
 
 // Ad codes run as given, each in its own frame so their settings don't clash
@@ -126,26 +143,38 @@ const AD = {
 };
 function ad(kind) {
   const [, width, height] = AD[kind];
-  const frame = el('iframe', { width, height, title: 'إعلان', scrolling: 'no', src: '/ad.html?' + kind });
+  const frame = el('iframe', { width, height, title: 'إعلان', loading: 'lazy', scrolling: 'no', src: '/ad.html?' + kind });
   frame.style.cssText = `width:${width}px;height:${height}px`;
   return el('div', { className: 'ad' }, el('small', { textContent: 'إعلان' }), frame);
 }
 const banner = () => ad(innerWidth >= 760 ? 'wide' : innerWidth >= 500 ? 'mid' : 'small');
 
-// one visible ad inside long lists
-function feedAds() {
-  const list = $('app').querySelector('.grid,.apps');
-  if (list && list.children.length > 4) list.children[3].after(ad('box'));
+// an ad after every item in lists, rotating sizes, then a block at the end
+function placeAds(page) {
+  const app = $('app');
+  if (page === 'box') return app.append(banner());
+  const kinds = ['box', 'small', 'native'];
+  let n = 0;
+  app.querySelectorAll('.grid,.apps').forEach(list => [...list.children].forEach(item => {
+    if (n < 12) item.after(ad(kinds[n++ % kinds.length]));
+  }));
+  app.children[0]?.after(banner());
+  app.append(ad('box'), banner(), ad('native'), ad('small'));
 }
+
 const PAGES = {
-  home: ['🏠', 'الرئيسية', () => [
-    el('div', { className: 'top' }, el('img', { src: '/avatar.webp', alt: '' }), el('h1', { textContent: 'Gamerz Play' }), el('div', { textContent: '🎮 ألعاب • تحديات • مفاجآت' }), btn('شارك الموقع 📤', () => share('Gamerz Play', location.origin), 'ghost')),
-    ...D.schedule.filter(s => s.status !== 'cancelled' && Date.parse(s.time) > Date.now() - 7200000).map(countdown),
-    link('https://youtube.com/channel/' + D.channel + '?sub_confirmation=1', '▶ اشترك في القناة'),
-    ...D.settings.filter(s => https(s.value) && !/^(ad_|site)/.test(s.name)).map(s => link(s.value, s.name)),
-    el('div', { className: 'tiles' }, ...Object.entries(PAGES).slice(1).map(([k, [icon, name]]) => el('a', { href: '#' + k }, el('b', { textContent: icon }), name))),
-    el('h2', { textContent: 'أحدث فيديو' }), grid(D.videos.slice(0, 1), video, 'لسه مفيش فيديوهات')
-  ]],
+  home: ['🏠', 'الرئيسية', () => {
+    const v = D.videos[0], rail = (title, items, make) => items.length ? [el('h2', { textContent: title }), el('div', { className: 'rail' }, ...items.map(make))] : [];
+    const hero = el('a', { className: 'hero', href: v ? '#watch/' + v.id : '#videos' }, v && img(`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`),
+      el('div', {}, el('h1', { textContent: v ? v.title : 'Gamerz Play' }), el('span', { textContent: '▶ شاهد دلوقتي' })));
+    return [hero,
+      el('div', { className: 'tiles' }, ...Object.entries(PAGES).slice(1).map(([k, [icon, name]]) => el('a', { href: '#' + k }, el('b', { textContent: icon }), name))),
+      ...D.schedule.filter(x => x.status !== 'cancelled' && Date.parse(x.time) > Date.now() - 7200000).map(countdown),
+      ...rail('🔥 جديد القناة', D.videos.slice(1, 9), video),
+      ...rail('🎮 ألعابنا', D.games.slice(0, 8), g => card(img(g.image), el('b', { textContent: g.name }), el('br'), link(g.url, '⬇ تنزيل'))),
+      card(el('h2', { textContent: '🔐 عندك كود؟' }), el('p', { textContent: 'افتح الصندوق السري وخد بطاقتك' }), el('a', { className: 'btn', href: '#box', textContent: 'افتح الصندوق 🎁' })),
+      ...D.settings.filter(x => https(x.value) && !/^(ad_|site)/.test(x.name)).map(x => link(x.value, x.name))];
+  }],
   videos: ['🎬', 'الفيديوهات', () => {
     const out = el('div'), q = el('input', { placeholder: '🔎 دور على فيديو' });
     q.oninput = () => out.replaceChildren(grid(D.videos.filter(v => v.title.toLowerCase().includes(q.value.toLowerCase())), video, 'مفيش فيديوهات'));
@@ -223,6 +252,10 @@ function fanCard(r) {
   return el('div', {}, name, styleBtn, make, out);
 }
 
+const { home, videos, posts, events, store, box } = PAGES;
+for (const k of Object.keys(PAGES)) delete PAGES[k];
+Object.assign(PAGES, { home, videos: ['🎬', 'شاهد', videos[2]], community: ['💬', 'المجتمع', () => [...events[2](), ...posts[2]()]], store: ['🎮', 'الألعاب', store[2]], box });
+
 function render() {
   timers.forEach(clearInterval); timers = [];
   const hash = location.hash.slice(1), watching = hash.startsWith('watch/') ? hash.slice(6) : '';
@@ -236,7 +269,7 @@ function render() {
   const extra = { home: 'box', videos: 'native', posts: 'box', events: 'native', store: 'box', box: null }[page];
   $('app').replaceChildren(...content); scrollTo(0, 0);
   // an ad problem must never break the page
-  try { $('app').append(...[extra && ad(extra), banner()].filter(Boolean)); if (page === 'home') $('app').children[0].after(banner()); feedAds(); } catch (e) { console.error(e); }
+  try { placeAds(page); } catch (e) { console.error(e); }
 }
 let installer;
 const install = btn('📲 تثبيت التطبيق', async () => {
@@ -247,7 +280,8 @@ install.style.cssText = 'position:fixed;bottom:152px;left:12px;z-index:5';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
 addEventListener('appinstalled', () => install.remove());
 if (!matchMedia('(display-mode: standalone)').matches) document.body.append(install);
-if (innerWidth >= 1260) { const side = ad(innerHeight >= 720 ? 'tower' : 'short'); side.classList.add('side'); document.body.append(side); }
+if (innerWidth >= 1260) { const side = ad(innerHeight >= 720 ? 'tower' : 'short'); side.classList.add('side'); document.body.append(side);
+  const other = ad(innerHeight >= 720 ? 'tower' : 'short'); other.classList.add('side'); other.style.cssText = 'left:auto;right:8px'; document.body.append(other); }
 navigator.serviceWorker?.register('/sw.js');
 // The site always opens; if data is missing it says why and offers a retry
 async function load() {
