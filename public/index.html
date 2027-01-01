@@ -25,7 +25,7 @@ input{width:100%;background:#030a22;border:1px solid var(--line);color:#fff;bord
 .bar{display:block;width:100%;margin:6px 0;border:1px solid var(--line);border-radius:14px;padding:9px 14px;color:#fff;font:inherit;cursor:pointer;text-align:start}
 .time{font:900 28px Cairo,sans-serif;color:#ffd23f}canvas{width:100%;border-radius:16px}#ad{background:var(--blue);text-align:center;padding:6px;display:block;color:#fff}#ad[hidden]{display:none}
 nav{position:fixed;bottom:8px;inset-inline:8px;max-width:600px;margin:auto;z-index:5;display:flex;justify-content:space-around;background:#08102cf7;border:1px solid var(--line);border-radius:26px;padding:6px 2px;box-shadow:0 10px 30px #000a}
-nav a{flex:1;text-decoration:none;text-align:center;font-size:11px;color:#8fb4ee;border-radius:18px;padding:2px 0}nav a b{display:block;font-size:20px}nav a.on{color:#fff;background:linear-gradient(var(--blue),#0a6cff55)}
+nav a{flex:1;min-width:0;text-decoration:none;text-align:center;font-size:11px;color:#8fb4ee;border-radius:18px;padding:2px 0}nav a b{display:block;font-size:20px}nav a.on{color:#fff;background:linear-gradient(var(--blue),#0a6cff55)}
 /* ad slots: one consistent frame everywhere */
 .ad{margin:18px auto;width:fit-content;max-width:100%;padding:6px 8px 8px;text-align:center;background:#08102cd9;border:1px solid var(--line);border-radius:16px}
 .ad small{display:block;color:#7d93c4;font-size:10px;line-height:1.6}.ad iframe{display:block;margin:auto;max-width:100%;border:0;border-radius:8px}
@@ -227,21 +227,23 @@ const PAGES = {
 const picture = src => new Promise(done => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => done(i); i.onerror = () => done(null); i.src = src; });
 const THEMES = [['أزرق نيون', '#16d5ff', '#061038'], ['ذهبي', '#ffd23f', '#2a1c02'], ['بنفسجي', '#c77dff', '#1c0636'], ['أحمر ناري', '#ff5c6c', '#32040a']];
 function fanCard(r) {
-  let theme = [...String(r.code)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % THEMES.length;
-  const styleBtn = btn('', () => { theme = (theme + 1) % THEMES.length; label(); }, 'ghost');
-  const label = () => styleBtn.textContent = `🎨 التصميم: ${THEMES[theme][0]}`;
+  const all = [...THEMES, ...D.designs.map(d => [d.name, d.color, '#07080f', d.image])];
+  let theme = [...String(r.code)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % all.length;
+  const styleBtn = btn('', () => { theme = (theme + 1) % all.length; label(); }, 'ghost');
+  const label = () => styleBtn.textContent = `🎨 التصميم: ${all[theme][0]}`;
   label();
   const name = el('input', { placeholder: 'اكتب اسمك', maxLength: 20 }), out = el('div');
   const make = btn('اعمل البطاقة ✨', async () => {
     const c = el('canvas', { width: 1080, height: 1350 }), x = c.getContext('2d');
-    const bg = await picture('/banner-m.webp');
-    const [, accent, dark] = THEMES[theme];
+    const custom = art && await picture(art);
+    const bg = custom || await picture('/banner-m.webp');
+    const [, accent, dark, art] = all[theme];
     x.fillStyle = dark; x.fillRect(0, 0, 1080, 1350);
     if (bg) { const k = Math.max(1080 / bg.width, 1350 / bg.height); x.drawImage(bg, (1080 - bg.width * k) / 2, 0, bg.width * k, bg.height * k); }
-    x.fillStyle = dark + 'd9'; x.fillRect(0, 0, 1080, 1350);
+    x.fillStyle = dark + (custom ? '55' : 'd9'); x.fillRect(0, 0, 1080, 1350);
     x.strokeStyle = accent; x.lineWidth = 10; x.shadowColor = accent; x.shadowBlur = 40; x.strokeRect(40, 40, 1000, 1270); x.shadowBlur = 0;
     const id = ytId(r.gift), thumb = id && await picture(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
-    const top = thumb || await picture('/avatar.webp');
+    const top = !custom && (thumb || await picture('/avatar.webp'));
     if (top) thumb ? x.drawImage(top, 0, 45, 480, 270, 100, 100, 880, 495) : x.drawImage(top, 290, 100, 500, 500);
     await document.fonts.ready;
     x.textAlign = 'center'; x.direction = 'rtl';
@@ -254,7 +256,48 @@ function fanCard(r) {
 
 const { home, videos, posts, events, store, box } = PAGES;
 for (const k of Object.keys(PAGES)) delete PAGES[k];
-Object.assign(PAGES, { home, videos: ['🎬', 'شاهد', videos[2]], community: ['💬', 'المجتمع', () => [...events[2](), ...posts[2]()]], store: ['🎮', 'الألعاب', store[2]], box });
+Object.assign(PAGES, { home, videos: ['🎬', 'شاهد', videos[2]], community: ['💬', 'المجتمع', () => [el('h2', { textContent: '💬 حائط الجمهور' }), wall(), ...events[2](), ...posts[2]()]], platforms: ['📱', 'المنصات', () => [
+  el('h2', { textContent: '📱 منصاتنا' }), grid(D.platforms, p => { const b = card(img(p.image), el('h2', { textContent: p.name }), link(p.url, 'تابعنا')); const i = b.querySelector('img'); if (i) { i.className = 'app-icon'; i.style.width = '92px'; } return b; }, 'المنصات هتنزل قريب'),
+  el('h2', { textContent: '💰 ادعم القناة' }), grid(D.support, s => card(el('h2', { textContent: s.title }), el('p', { textContent: s.details }), link(s.url, 'ادعمنا ❤️')), 'طرق الدعم هتنزل قريب')]], store: ['🎮', 'الألعاب', store[2]], box });
+
+// community wall
+const account = () => { try { return JSON.parse(localStorage.gpUser || 'null'); } catch { return null; } };
+function wall() {
+  const box = el('div'), list = el('div', { className: 'grid' }), note = el('p');
+  const call = async (action, extra = {}) => {
+    try {
+      const res = await fetch('/api/community', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token: account()?.token, ...extra }) });
+      const r = await res.json();
+      note.textContent = r.error || '';
+      if (r.posts) list.replaceChildren(...(r.posts.length ? r.posts.map(post) : [card('ابدأ أول منشور ✨')]));
+      return res.ok && r;
+    } catch { note.textContent = 'مفيش اتصال، حاول تاني'; }
+  };
+  const post = p => {
+    const reply = el('input', { placeholder: 'اكتب تعليق', maxLength: 120 });
+    const more = el('div', { hidden: true }, ...p.comments.map(c => el('p', {}, el('b', { textContent: c.name + ': ' }), c.text)), reply, btn('ابعت', () => call('comment', { id: p.id, text: reply.value })));
+    return card(el('b', { textContent: '👤 ' + p.name }), el('small', { textContent: ' • ' + when(p.at) }), el('p', { textContent: p.text }),
+      btn(`${p.liked ? '❤️' : '🤍'} ${p.likes}`, () => call('like', { id: p.id }), 'ghost'), ' ',
+      btn(`💬 ${p.comments.length}`, () => more.hidden = !more.hidden, 'ghost'), ' ',
+      btn('🚩', () => call('report', { id: p.id }), 'ghost'), more);
+  };
+  const form = () => {
+    if (account()) {
+      const text = el('input', { placeholder: `إيه الجديد يا ${account().name}؟`, maxLength: 240 });
+      return card(text, btn('انشر ✨', async () => { if (await call('post', { text: text.value })) text.value = ''; }), el('small', { textContent: ' منشور كل 10 دقايق، و3 في اليوم' }));
+    }
+    const name = el('input', { placeholder: 'اسمك في المجتمع', maxLength: 20 });
+    return card(name, btn('سجّل وادخل 🚀', async () => {
+      const r = await call('register', { name: name.value });
+      if (!r) return;
+      try { localStorage.gpUser = JSON.stringify(r); } catch {}
+      box.replaceChildren(form(), note, list); call('list');
+    }));
+  };
+  box.append(form(), note, list);
+  call('list');
+  return box;
+}
 
 function render() {
   timers.forEach(clearInterval); timers = [];
@@ -292,7 +335,7 @@ async function load() {
     d = await r.json();
   } catch (e) { problem = e.message; }
   D = { channel: 'UCg4kNDT2W9c-GJLOz-arbvg' };
-  for (const k of ['videos', 'schedule', 'posts', 'events', 'polls', 'games', 'settings']) D[k] = Array.isArray(d[k]) ? d[k] : [];
+  for (const k of ['videos', 'schedule', 'posts', 'events', 'polls', 'games', 'settings', 'designs', 'platforms', 'support']) D[k] = Array.isArray(d[k]) ? d[k] : [];
   D.polls.forEach(p => p.votes ||= {});
   render();
   if (problem) $('app').prepend(card(el('p', { textContent: `⚠️ البيانات لسه موصلتش (${problem})` }), btn('حاول تاني 🔄', load)));
