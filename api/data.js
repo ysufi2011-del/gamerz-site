@@ -3,7 +3,7 @@ const CHANNEL = 'UCg4kNDT2W9c-GJLOz-arbvg';
 async function videos() {
   try {
     const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`)).text();
-    return xml.split('<entry>').slice(1, 13).map(e => ({
+    return xml.split('<entry>').slice(1, 16).map(e => ({
       id: e.match(/<yt:videoId>(.*?)</)?.[1],
       title: (e.match(/<title>(.*?)</)?.[1] || '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     }));
