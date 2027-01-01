@@ -7,13 +7,16 @@ const SECTIONS = {
   polls: ['🗳 التصويتات', 'question:السؤال', 'options:الاختيارات بينهم |', 'image:رابط الصورة؟', 'end:ينتهي إمتى؟'],
   codes: ['🔐 الصندوق السري', 'video:اسم الفيديو', 'gift:رابط فيديو الهدية (غير مدرج)', 'message:رسالة للمشترك'],
   games: ['🎮 المتجر', 'name:اسم اللعبة', 'category:التصنيف', 'desc:وصف قصير', 'size:الحجم؟', 'image:رابط الصورة', 'url:رابط التنزيل'],
+  designs: ['🎨 تصاميم البطاقات', 'name:اسم التصميم', 'image:رابط الخلفية (1080×1350)', 'color:لون الكتابة مثل #ffd23f'],
+  platforms: ['📱 المنصات', 'name:اسم المنصة', 'url:رابطها', 'image:رابط الأيقونة؟'],
+  support: ['💰 الدعم المادي', 'title:طريقة الدعم', 'details:التفاصيل', 'url:رابط الدفع؟'],
   settings: ['📢 الإعلان والروابط', 'name:الاسم (ad_text أو ad_url أو ad_on أو اسم زرار)', 'value:القيمة']
 };
 const fields = list => SECTIONS[list].slice(1).map(f => { const [key, label] = f.split(':'); return { key, label: label.replace(/؟$/, ''), optional: label.endsWith('؟') }; });
 const tg = (method, body) => fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
 const say = (chat, text, rows) => tg('sendMessage', { chat_id: chat, text, ...(rows && { reply_markup: { inline_keyboard: rows.map(r => r.map(([t, d]) => ({ text: t, callback_data: d }))) } }) });
 const save = (list, items) => redis('SET', `gp:${list}`, JSON.stringify(items));
-const menu = chat => say(chat, '🎮 لوحة تحكم Gamerz Play', [...Object.entries(SECTIONS).map(([k, v]) => [[v[0], `s:${k}`]]), [['👥 المشرفين', 'admins'], ['📊 ملخص', 'stats']]]);
+const menu = chat => say(chat, '🎮 لوحة تحكم Gamerz Play', [...Object.entries(SECTIONS).map(([k, v]) => [[v[0], `s:${k}`]]), [['💬 مراقبة المجتمع', 'mod']], [['👥 المشرفين', 'admins'], ['📊 ملخص', 'stats']]]);
 const title = x => x.title || x.question || x.name || x.video || '';
 
 // Cairo wall time -> UTC
@@ -27,6 +30,7 @@ function toUTC(text) {
 function check(key, text) {
   if (['time', 'start', 'end'].includes(key)) return toUTC(text) || [null, 'اكتبه كده: 2027-01-05 20:00'];
   if (['url', 'image', 'gift'].includes(key) && !/^https:\/\/\S+$/.test(text)) return [null, 'الرابط لازم يبدأ بـ https://'];
+  if (key === 'color' && !/^#[0-9a-f]{6}$/i.test(text)) return [null, 'اكتب اللون كده: #ffd23f'];
   if (key === 'type' && !['video', 'live'].includes(text)) return [null, 'اكتب video أو live'];
   if (key === 'options' && text.split('|').filter(s => s.trim()).length < 2) return [null, 'اختيارين على الأقل، كده: ماينكرافت | فورتنايت'];
   return text;
@@ -83,7 +87,24 @@ async function update({ message, callback_query: q }) {
 
   if (cmd === 'menu' || cmd === 'cancel' || text === '/start') { await redis('DEL', `gp:state:${chat}`); return menu(chat); }
   if (cmd === 's') return say(chat, SECTIONS[list][0], [[['➕ إضافة', `add:${list}`], ['📋 عرض', `ls:${list}`]], [['⬅️ رجوع', 'menu']]]);
-  if (cmd === 'add') return ask(chat, { list, i: 0, data: {} });
+  if (cmd === 'add') {
+    if (list === 'designs') await say(chat, '📐 قوانين التصميم:\n• المقاس 1080×1350\n• النص التحتاني من الصورة غامق وهادي عشان الاسم يبان\n• الجزء اللي فوق للرسمة\n• صورة ليك حق استخدامها\n• رابط مباشر بـ https من موقع بيسمح بالعرض (مثلاً imgur)');
+    return ask(chat, { list, i: 0, data: {} });
+  }
+  if (cmd === 'mod') {
+    const a = await redis('HGETALL', 'gp:feed');
+    const posts = a.filter((_, i) => i % 2).map(p => JSON.parse(p)).sort((x, y) => y.at - x.at).slice(0, 10);
+    if (!posts.length) return say(chat, 'مفيش منشورات');
+    for (const p of posts) await say(chat, `${p.name}: ${p.text}`, [[['🗑 امسح', `pdel:${p.id}`], ['⛔ احظر', `pban:${p.id}`]]]);
+    return;
+  }
+  if (cmd === 'pdel' || cmd === 'pban') {
+    const p = JSON.parse(await redis('HGET', 'gp:feed', list) || 'null');
+    if (!p) return say(chat, 'اتمسح خلاص');
+    if (cmd === 'pban') await redis('SADD', 'gp:banned', p.uid);
+    await redis('HDEL', 'gp:feed', list);
+    return say(chat, cmd === 'pban' ? '⛔ اتحظر واتمسح المنشور' : '🗑 اتمسح');
+  }
   if (cmd === 'ls') {
     const items = (await read(list)).slice(-15);
     if (!items.length) return say(chat, 'القسم فاضي', [[['⬅️ رجوع', `s:${list}`]]]);
